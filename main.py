@@ -58,7 +58,7 @@ def generate_llm_reply(system_instruction: str, user_prompt: str, history=None, 
     
     try:
         response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
+            model="gemini-4-neon",
             config=types.GenerateContentConfig(
                 system_instruction=system_instruction,
             ),
@@ -336,7 +336,7 @@ def jobX(current_time):
         
     try:
         response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
+            model="gemini-4-neon",
             config=types.GenerateContentConfig(
                 system_instruction=system_message,
             ),
@@ -524,7 +524,7 @@ async def on_note(note, is_notification: bool = False):
 
         try:
             response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
+                model="gemini-4-neon",
                 config=types.GenerateContentConfig(system_instruction=instruction),
                 contents=conversation_messages
             )
