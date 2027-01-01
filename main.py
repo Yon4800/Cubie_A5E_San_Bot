@@ -26,6 +26,12 @@ Token = os.getenv("TOKEN")
 Server = os.getenv("SERVER")
 Apikey = os.getenv("APIKEY")  # Gemini API Key
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-helium"
+GEMINI_THINKING_LEVEL = os.getenv("GEMINI_THINKING_LEVEL", "").strip().lower()
+
+def build_generate_config(system_instruction: str, **kwargs):
+    if GEMINI_THINKING_LEVEL:
+        kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=GEMINI_THINKING_LEVEL)
+    return types.GenerateContentConfig(system_instruction=system_instruction, **kwargs)
 
 if not Server or not Token:
     print("Warning: SERVER or TOKEN is not set in environment.")
@@ -60,9 +66,7 @@ def generate_llm_reply(system_instruction: str, user_prompt: str, history=None, 
     try:
         response = client.models.generate_content(
             model=GEMINI_MODEL,
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction,
-            ),
+            config=build_generate_config(system_instruction),
             contents=contents,
         )
         raw_text = response.text if hasattr(response, "text") and response.text else ""
@@ -338,9 +342,7 @@ def jobX(current_time):
     try:
         response = client.models.generate_content(
             model=GEMINI_MODEL,
-            config=types.GenerateContentConfig(
-                system_instruction=system_message,
-            ),
+            config=build_generate_config(system_message),
             contents=types.Content(
                 role="user", parts=[types.Part(text="定期投稿の時間だよ！")],
             ),
@@ -526,7 +528,7 @@ async def on_note(note, is_notification: bool = False):
         try:
             response = client.models.generate_content(
                 model=GEMINI_MODEL,
-                config=types.GenerateContentConfig(system_instruction=instruction),
+                config=build_generate_config(instruction),
                 contents=conversation_messages
             )
             reply_text = response.text.strip()
