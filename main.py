@@ -25,6 +25,7 @@ load_dotenv()
 Token = os.getenv("TOKEN")
 Server = os.getenv("SERVER")
 Apikey = os.getenv("APIKEY")  # Gemini API Key
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-helium"
 
 if not Server or not Token:
     print("Warning: SERVER or TOKEN is not set in environment.")
@@ -58,7 +59,7 @@ def generate_llm_reply(system_instruction: str, user_prompt: str, history=None, 
     
     try:
         response = client.models.generate_content(
-            model="gemini-4-neon",
+            model=GEMINI_MODEL,
             config=types.GenerateContentConfig(
                 system_instruction=system_instruction,
             ),
@@ -336,7 +337,7 @@ def jobX(current_time):
         
     try:
         response = client.models.generate_content(
-            model="gemini-4-neon",
+            model=GEMINI_MODEL,
             config=types.GenerateContentConfig(
                 system_instruction=system_message,
             ),
@@ -524,7 +525,7 @@ async def on_note(note, is_notification: bool = False):
 
         try:
             response = client.models.generate_content(
-                model="gemini-4-neon",
+                model=GEMINI_MODEL,
                 config=types.GenerateContentConfig(system_instruction=instruction),
                 contents=conversation_messages
             )
